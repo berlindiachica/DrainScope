@@ -2,9 +2,9 @@ import './style.css';
 
 // Folder public/ otomatis dapat diakses dari alamat /data/... oleh Vite.
 const files = {
-  drainase: '/data/drainase.geojson',
-  genangan: '/data/titik_genangan.geojson',
-  wilayah: '/data/wilayah.geojson',
+  drainase: '/data/drainase.json',
+  genangan: '/data/titik_genangan.json',
+  wilayah: '/data/wilayah.json',
 };
 
 // Membaca 3 file GeoJSON sekaligus.
@@ -35,7 +35,15 @@ export function initLayout() {
 }
 
 export function countCondition(features, target) {
-  return features.filter(feature => feature.properties?.kondisi === target).length;
+  return features.filter((feature) => {
+
+    const kondisi = feature.properties?.Kondisi
+      ?? feature.properties?.kondisi;
+
+    return String(kondisi ?? "").trim().toLowerCase()
+      === String(target).trim().toLowerCase();
+
+  }).length;
 }
 
 export function showError(message) {

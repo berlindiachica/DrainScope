@@ -1,3 +1,4 @@
+
 import 'ol/ol.css';
 import Map from 'ol/Map.js';
 import View from 'ol/View.js';
@@ -8,118 +9,411 @@ import VectorSource from 'ol/source/Vector.js';
 import GeoJSON from 'ol/format/GeoJSON.js';
 import Overlay from 'ol/Overlay.js';
 import { fromLonLat } from 'ol/proj.js';
+import { createEmpty, extend } from 'ol/extent.js';
 import { Fill, Stroke, Style, Circle as CircleStyle } from 'ol/style.js';
 import { loadData, initLayout, showError } from './common.js';
 
 initLayout();
 
-// Catatan: atribut kondisi harus bernama: Baik / Sedang / Buruk.
-const conditionColors = { Baik: '#21ad8d', Sedang: '#f0a547', Buruk: '#e76c70' };
-const filter = document.querySelector('#condition-filter');
+const conditionColors = {
+  Baik: '#21ad8d',
+  Sedang: '#f0a547',
+  Buruk: '#e76c70'
+};
+
+const pointColors = {
+  Rendah: '#22A06B',
+  Sedang: '#F59E0B',
+  Tinggi: '#E5484D'
+};
+
 const lineToggle = document.querySelector('#toggle-line');
 const pointToggle = document.querySelector('#toggle-point');
 const polygonToggle = document.querySelector('#toggle-polygon');
+const pointFilter = document.querySelector('#point-filter');
+
+const visibleLines = document.querySelector('#visible-lines');
+const visiblePoints = document.querySelector('#visible-points');
+const visibleAreas = document.querySelector('#visible-areas');
+const mapStatus = document.querySelector('#map-status');
+
 const popupElement = document.querySelector('#popup');
 const popupType = document.querySelector('#popup-type');
 const popupName = document.querySelector('#popup-name');
 const popupDetail = document.querySelector('#popup-detail');
 
 function toFeatures(collection) {
-  return new GeoJSON().readFeatures(collection, { featureProjection: 'EPSG:3857' });
+  return new GeoJSON().readFeatures(collection, {
+    dataProjection: 'EPSG:4326',
+    featureProjection: 'EPSG:3857'
+  });
 }
 
 function makeStyle(color, width = 4) {
-  return new Style({ stroke: new Stroke({ color, width, lineCap: 'round' }) });
+  return new Style({
+    stroke: new Stroke({
+      color,
+      width,
+      lineCap: 'round',
+      lineJoin: 'round'
+    })
+  });
+}
+
+function getValue(value) {
+  return value === undefined || value === null || value === ''
+    ? '—'
+    : value;
+}
+
+function formatDate(value) {
+  if (value === undefined || value === null || value === '') {
+    return '—';
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return '—';
+
+  return date.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
 }
 
 async function createMap() {
   try {
     const data = await loadData();
-    const polygonSource = new VectorSource({ features: toFeatures(data.wilayah) });
-    const lineSource = new VectorSource({ features: toFeatures(data.drainase) });
-    const pointSource = new VectorSource({ features: toFeatures(data.genangan) });
 
+    const polygonSource = new VectorSource({
+      features: toFeatures(data.wilayah)
+    });
+
+    const lineSource = new VectorSource({
+      features: toFeatures(data.drainase)
+    });
+
+    const pointSource = new VectorSource({
+      features: toFeatures(data.genangan)
+    });
+
+    // Area survei
     const polygonLayer = new VectorLayer({
       source: polygonSource,
-      style: new Style({ fill: new Fill({ color: 'rgba(117, 105, 191, 0.07)' }), stroke: new Stroke({ color: '#917dc5', width: 1.5, lineDash: [7, 5] }) }),
+      style: new Style({
+        fill: new Fill({
+          color: 'rgba(0, 150, 180, 0.40)'
+        }),
+        stroke: new Stroke({
+          color: '#007C91',
+          width: 3
+        })
+      })
     });
 
+    // Jaringan drainase
     const lineLayer = new VectorLayer({
       source: lineSource,
-      style: feature => {
-        const condition = feature.get('kondisi');
-        if (filter.value !== 'Semua' && condition !== filter.value) return null;
-        return makeStyle(conditionColors[condition] ?? '#8297a0', 5);
-      },
+      style: (feature) => {
+        const kondisi = String(
+          feature.get('Kondisi') ??
+          feature.get('kondisi') ??
+          ''
+        ).trim();
+
+        return makeStyle(
+          conditionColors[kondisi] ?? '#8297a0',
+          5
+        );
+      }
     });
 
+    // Filter khusus titik genangan
+    function matchPoint(feature) {
+      const kategori = String(
+        feature.get('Kategori') ??
+        feature.get('kategori') ??
+        ''
+      ).trim().toLowerCase();
+
+      const pilihan = pointFilter.value.trim().toLowerCase();
+
+      return pilihan === 'semua' || kategori === pilihan;
+    }
+
+    // Titik genangan
     const pointLayer = new VectorLayer({
       source: pointSource,
-      style: feature => {
-        const height = Number(feature.get('tinggi_cm')) || 0;
-        const radius = 6 + Math.min(height / 15, 6);
-        return new Style({ image: new CircleStyle({ radius, fill: new Fill({ color: '#138ac1' }), stroke: new Stroke({ color: 'white', width: 2.5 }) }) });
-      },
+      style: (feature) => {
+        if (!matchPoint(feature)) return null;
+
+        const kategori = String(
+          feature.get('Kategori') ??
+          feature.get('kategori') ??
+          ''
+        ).trim();
+
+        const tinggi = Number(
+          feature.get('tinggi_genangan_cm') ?? 0
+        );
+
+        const radius = 6 + Math.min(
+          Math.max(tinggi, 0) / 10,
+          6
+        );
+
+        return new Style({
+          image: new CircleStyle({
+            radius,
+            fill: new Fill({
+              color: pointColors[kategori] ?? '#138AC1'
+            }),
+            stroke: new Stroke({
+              color: '#FFFFFF',
+              width: 2.5
+            })
+          })
+        });
+      }
     });
 
     const map = new Map({
       target: 'map',
-      layers: [new TileLayer({ source: new OSM() }), polygonLayer, lineLayer, pointLayer],
-      view: new View({ center: fromLonLat([101.455, 0.52]), zoom: 12 }),
+      layers: [
+        new TileLayer({ source: new OSM() }),
+        polygonLayer,
+        lineLayer,
+        pointLayer
+      ],
+      view: new View({
+        center: fromLonLat([101.455, 0.52]),
+        zoom: 12
+      })
     });
 
-    // Memusatkan peta sesuai cakupan polygon yang tersedia.
-    if (polygonSource.getFeatures().length) {
-      map.getView().fit(polygonSource.getExtent(), { padding: [35, 35, 35, 35], maxZoom: 15 });
+    function fitMap(duration = 0) {
+      const extent = createEmpty();
+      let hasFeatures = false;
+
+      [polygonSource, lineSource, pointSource].forEach((source) => {
+        if (source.getFeatures().length > 0) {
+          extend(extent, source.getExtent());
+          hasFeatures = true;
+        }
+      });
+
+      if (hasFeatures) {
+        map.getView().fit(extent, {
+          padding: [45, 45, 45, 45],
+          maxZoom: 15,
+          duration
+        });
+      }
     }
 
-    const popup = new Overlay({ element: popupElement, positioning: 'bottom-center', stopEvent: true, offset: [0, -10], autoPan: { animation: { duration: 200 } } });
-    map.addOverlay(popup);
-    const hidePopup = () => { popup.setPosition(undefined); popupElement.hidden = true; };
-    document.querySelector('#popup-close').addEventListener('click', hidePopup);
+    fitMap();
 
-    map.on('singleclick', event => {
-      const feature = map.forEachFeatureAtPixel(event.pixel, found => found, { hitTolerance: 6 });
-      if (!feature) { hidePopup(); return; }
+    // Popup informasi
+    const popup = new Overlay({
+      element: popupElement,
+      positioning: 'bottom-center',
+      stopEvent: true,
+      offset: [0, -10],
+      autoPan: {
+        animation: { duration: 200 }
+      }
+    });
+
+    map.addOverlay(popup);
+
+    function hidePopup() {
+      popup.setPosition(undefined);
+      popupElement.hidden = true;
+    }
+
+    document.querySelector('#popup-close')
+      .addEventListener('click', hidePopup);
+
+    map.on('singleclick', (event) => {
+      const feature = map.forEachFeatureAtPixel(
+        event.pixel,
+        (found) => found,
+        { hitTolerance: 6 }
+      );
+
+      if (!feature) {
+        hidePopup();
+        return;
+      }
+
       const attrs = feature.getProperties();
       const geoType = feature.getGeometry().getType();
-      popupType.textContent = geoType === 'Point' ? 'TITIK GENANGAN' : geoType === 'LineString' ? 'JARINGAN DRAINASE' : 'BATAS WILAYAH';
-      popupName.textContent = attrs.nama || attrs.id || 'Objek spasial';
+
       popupDetail.replaceChildren();
-      const details = geoType === 'Point'
-        ? [['ID', attrs.id], ['Kategori', attrs.kategori], ['Tinggi genangan', `${attrs.tinggi_cm ?? '—'} cm`]]
-        : geoType === 'LineString'
-          ? [['ID', attrs.id], ['Kondisi', attrs.kondisi], ['Masalah', attrs.masalah]]
-          : [['ID', attrs.id], ['Jenis', attrs.jenis]];
+
+      let details = [];
+
+      if (geoType === 'Point' || geoType === 'MultiPoint') {
+        popupType.textContent = 'TITIK GENANGAN';
+        popupName.textContent = getValue(
+          attrs.Lokasi ?? attrs.Name
+        );
+
+        details = [
+          ['Kode Titik', attrs.Name],
+          ['Lokasi', attrs.Lokasi],
+          ['Kategori', attrs.Kategori],
+          [
+            'Tinggi Genangan',
+            attrs.tinggi_genangan_cm != null
+              ? `${attrs.tinggi_genangan_cm} cm`
+              : '—'
+          ],
+          ['Tanggal Survei', formatDate(attrs.tanggal_survei)]
+        ];
+
+      } else if (
+        geoType === 'LineString' ||
+        geoType === 'MultiLineString'
+      ) {
+        popupType.textContent = 'JARINGAN DRAINASE';
+        popupName.textContent = getValue(
+          attrs.Lokasi ?? attrs.Name
+        );
+
+        details = [
+          ['Kode Drainase', attrs.Name],
+          ['Lokasi', attrs.Lokasi],
+          ['Kondisi', attrs.Kondisi ?? attrs.kondisi],
+          ['Masalah', attrs.Masalah ?? attrs.masalah],
+          [
+            'Lebar Saluran',
+            attrs.Lebar_m != null
+              ? `${attrs.Lebar_m} m`
+              : '—'
+          ],
+          [
+            'Kedalaman Saluran',
+            attrs.Kedalaman != null
+              ? `${attrs.Kedalaman} m`
+              : '—'
+          ]
+        ];
+
+      } else if (
+        geoType === 'Polygon' ||
+        geoType === 'MultiPolygon'
+      ) {
+        popupType.textContent = 'AREA SURVEI';
+        popupName.textContent = getValue(
+          attrs.Kelurahan ?? attrs.Name
+        );
+
+        details = [
+          ['Kode Area', attrs.Name],
+          ['Kecamatan', attrs.Kecamatan],
+          ['Kelurahan', attrs.Kelurahan],
+          [
+            'Luas Area',
+            attrs.Luas_km2 != null
+              ? `${attrs.Luas_km2} km²`
+              : '—'
+          ]
+        ];
+
+      } else {
+        hidePopup();
+        return;
+      }
+
       details.forEach(([label, value]) => {
         const row = document.createElement('div');
-        row.textContent = `${label}: ${value ?? '—'}`;
-        popupDetail.append(row);
+        row.textContent = `${label}: ${getValue(value)}`;
+        popupDetail.appendChild(row);
       });
+
       popupElement.hidden = false;
       popup.setPosition(event.coordinate);
     });
 
-    const updateCount = () => {
-      const count = data.drainase.features.filter(feature => filter.value === 'Semua' || feature.properties.kondisi === filter.value).length;
-      document.querySelector('#visible-lines').textContent = lineToggle.checked ? count : 0;
-    };
-    filter.addEventListener('change', () => { lineLayer.changed(); updateCount(); hidePopup(); });
-    lineToggle.addEventListener('change', () => { lineLayer.setVisible(lineToggle.checked); updateCount(); hidePopup(); });
-    pointToggle.addEventListener('change', () => { pointLayer.setVisible(pointToggle.checked); hidePopup(); });
-    polygonToggle.addEventListener('change', () => { polygonLayer.setVisible(polygonToggle.checked); hidePopup(); });
-    document.querySelector('#reset-map').addEventListener('click', () => {
-      filter.value = 'Semua';
-      lineToggle.checked = pointToggle.checked = polygonToggle.checked = true;
-      lineLayer.setVisible(true); pointLayer.setVisible(true); polygonLayer.setVisible(true);
-      lineLayer.changed(); updateCount(); hidePopup();
-      if (polygonSource.getFeatures().length) map.getView().fit(polygonSource.getExtent(), { padding: [35, 35, 35, 35], maxZoom: 15, duration: 250 });
+    // Menghitung objek yang ditampilkan
+    function updateCount() {
+      const totalLines = lineSource.getFeatures().length;
+
+      const totalPoints = pointSource.getFeatures().filter(
+        (feature) => matchPoint(feature)
+      ).length;
+
+      const totalAreas = polygonSource.getFeatures().length;
+
+      visibleLines.textContent = lineToggle.checked
+        ? totalLines
+        : 0;
+
+      visiblePoints.textContent = pointToggle.checked
+        ? totalPoints
+        : 0;
+
+      visibleAreas.textContent = polygonToggle.checked
+        ? totalAreas
+        : 0;
+    }
+
+    // Filter kategori titik genangan
+    pointFilter.addEventListener('change', () => {
+      pointLayer.changed();
+      updateCount();
+      hidePopup();
     });
+
+    // Checkbox layer
+    lineToggle.addEventListener('change', () => {
+      lineLayer.setVisible(lineToggle.checked);
+      updateCount();
+      hidePopup();
+    });
+
+    pointToggle.addEventListener('change', () => {
+      pointLayer.setVisible(pointToggle.checked);
+      updateCount();
+      hidePopup();
+    });
+
+    polygonToggle.addEventListener('change', () => {
+      polygonLayer.setVisible(polygonToggle.checked);
+      updateCount();
+      hidePopup();
+    });
+
+    // Reset tampilan peta
+    document.querySelector('#reset-map')
+      .addEventListener('click', () => {
+        pointFilter.value = 'Semua';
+
+        lineToggle.checked = true;
+        pointToggle.checked = true;
+        polygonToggle.checked = true;
+
+        lineLayer.setVisible(true);
+        pointLayer.setVisible(true);
+        polygonLayer.setVisible(true);
+
+        pointLayer.changed();
+
+        updateCount();
+        hidePopup();
+        fitMap(350);
+      });
+
     updateCount();
-    document.querySelector('#map-status').textContent = '3 layer siap';
+    mapStatus.textContent = '3 layer siap';
+
   } catch (error) {
-    document.querySelector('#map-status').textContent = 'Data gagal dimuat';
+    mapStatus.textContent = 'Data gagal dimuat';
     showError(error.message);
+    console.error('Gagal memuat peta:', error);
   }
 }
 
