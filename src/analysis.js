@@ -20,6 +20,7 @@ const format = new GeoJSON();
 const radiusSelect = document.querySelector('#radius');
 const rankingList = document.querySelector('#ranking-list');
 const runButton = document.querySelector('#run-analysis');
+const exportButton = document.querySelector('#export-analysis');
 
 const pointColors = {
   Rendah: '#22A06B',
@@ -48,6 +49,7 @@ async function initAnalysis() {
     const data = await loadData();
 
     const allPoints = data.genangan.features;
+    let exportData = null;
 
     const badLines = data.drainase.features.filter((feature) => {
       const kondisi = String(
@@ -291,6 +293,32 @@ async function initAnalysis() {
         a.code.localeCompare(b.code)
       );
 
+      exportData = {
+        informasi: {
+          project: 'DrainScope',
+          metode: 'Buffer Analysis dan Spatial Overlay',
+          radius_meter: meters,
+          tanggal_ekspor: new Date().toISOString()
+        },
+
+        ringkasan: {
+          jumlah_drainase_buruk: badLines.length,
+          total_titik_genangan: allPoints.length,
+          titik_dalam_buffer: totalAffected,
+          titik_di_luar_buffer: outsidePoints
+        },
+
+        zona_buffer: bufferCollection,
+
+        titik_teridentifikasi: {
+          type: 'FeatureCollection',
+          features: affected
+        },
+
+        prioritas_drainase: results
+      };
+
+
       rankingList.replaceChildren();
 
       results.forEach((result, index) => {
@@ -332,6 +360,33 @@ async function initAnalysis() {
           'Tidak ditemukan saluran drainase buruk untuk dianalisis.';
       }
     }
+
+    exportButton.addEventListener('click', () => {
+      if (!exportData) {
+        showError('Jalankan analisis terlebih dahulu');
+        return;
+      }
+
+      const json = JSON.stringify(exportData, null, 2);
+
+      const blob = new Blob([json], {
+        type: 'application/json'
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download =
+        `hasil_analisis_buffer_${exportData.informasi.radius_meter}m.json`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
 
     runButton.addEventListener('click', () => {
       try {
