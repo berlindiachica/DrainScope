@@ -4,7 +4,6 @@
 
 **Project mata kuliah:** Sistem Informasi Geografis  
 **Institusi:** Politeknik Caltex Riau  
-**Kelompok:** 4 — Kelas 3 TI B  
 **Repository:** https://github.com/berlindiachica/DrainScope
 
 ## 1. Teknologi yang Digunakan
@@ -172,18 +171,8 @@ Periksa folder `dist/` setelah build. Pastikan ketiga halaman (`index.html`, `pe
 | Filter tidak bereaksi | Periksa ID `point-filter` pada HTML dan kode `map.js`, lalu lihat Console (`F12`) |
 | Hasil analisis kosong | Periksa atribut `Kondisi`, geometri LineString, dan pilihan radius |
 
-## 10. Anggota Kelompok
 
-**Kelompok 4 — Kelas 3 TI B, Politeknik Caltex Riau**
-
-| Nama | NIM |
-| --- | --- |
-| Berlindi Achica Tama | 2455301038 |
-| Aima Rahman | 2455301015 |
-| Dhaivina Salsabila | 2455301045 |
-| Nadini Ledyana | 2455301134 |
-
-## 11. Referensi Teknologi
+## 10. Referensi Teknologi
 
 - [OpenLayers](https://openlayers.org/)
 - [Turf.js](https://turfjs.org/)
