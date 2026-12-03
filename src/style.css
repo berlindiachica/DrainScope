@@ -296,15 +296,20 @@ h1,h2,h3,.brand strong {
   opacity: .6;
 }
 .hero-globe {
-  width: clamp(540px,54vw,755px);
-  max-width: none;
-  position: relative;
-  top: 8px;
-  left: -7%;
-  filter: drop-shadow(0 22px 26px rgba(22, 80, 111, 0.10));
-  animation: globeFloatVerySlow 8s ease-in-out infinite;
+  animation: globeFloatVerySlow 2s ease-in-out infinite !important;
+  filter: none;
   will-change: transform;
   backface-visibility: hidden;
+}
+
+@keyframes globeFloatVerySlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
 }
 .floating-card {
   position: absolute;
