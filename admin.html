@@ -1,0 +1,463 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>DrainScope — Admin Dashboard</title>
+
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .site-header .header-right {
+      position: absolute;
+      top: 50%;
+      right: clamp(19px, 4.6vw, 75px);
+      transform: translateY(-50%);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      margin-left: 0;
+    }
+    .site-header .brand { flex-shrink: 0; }
+    .admin-profile { position: relative; flex: 0 0 auto; }
+    .admin-profile-trigger {
+      display: flex; align-items: center; gap: 10px;
+      border: 1px solid #dbe9e8; border-radius: 999px;
+      background: #f5fbfa; padding: 5px 11px 5px 5px;
+      color: #163a3a; font: inherit; cursor: pointer;
+    }
+    .admin-profile-trigger:hover, .admin-profile-trigger[aria-expanded="true"] {
+      border-color: #77beb6; background: #eaf6f4;
+    }
+    .admin-profile-avatar {
+      display: inline-grid; place-items: center; flex: 0 0 auto;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #0c8683; color: #fff; font-size: 14px; font-weight: 800;
+    }
+    .admin-profile-label { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
+    .admin-profile-label strong, .admin-profile-menu-heading strong { font-size: 12px; }
+    .admin-profile-label small, .admin-profile-menu-heading small { font-size: 10px; color: #66817e; }
+    .admin-profile-chevron { font-size: 19px; color: #608b85; margin-left: 4px; }
+    .admin-profile-menu {
+      position: absolute; top: calc(100% + 10px); right: 0;
+      z-index: 5000; width: min(290px, 90vw);
+      border: 1px solid #dbe9e8; border-radius: 16px;
+      background: #fff; padding: 12px;
+      box-shadow: 0 16px 40px rgba(13, 59, 59, .18);
+    }
+    .admin-profile-menu[hidden] { display: none !important; }
+    .admin-profile-menu-heading { display: flex; gap: 11px; align-items: center; padding: 7px; }
+    .admin-profile-menu-heading > span:last-child { display: flex; flex-direction: column; gap: 3px; }
+    .admin-profile-menu-divider { border-top: 1px solid #edf2f2; margin: 10px 0 5px; }
+    .admin-profile-logout {
+      width: 100%; text-align: left; background: transparent; border: 0;
+      padding: 11px 12px; border-radius: 10px; font: inherit;
+      color: #b43b47; cursor: pointer;
+    }
+    .admin-profile-logout:hover { background: #fff1f2; }
+    .admin-profile-logout:disabled { opacity: .6; cursor: wait; }
+    @media (max-width: 580px) {
+      .site-header .header-right .map-data-badge { display: none; }
+      .admin-profile-label { display: none; }
+      .admin-profile-trigger { padding-right: 8px; gap: 5px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="site-shell">
+
+    <header class="site-header">
+      <a class="brand" href="/index.html">
+        <img src="/assets/mark.svg" alt="Logo DrainScope">
+        <span>
+          <strong>DrainScope<span class="brand-dot">.</span></strong>
+          <small>Smart drainage. Safer spaces.</small>
+        </span>
+      </a>
+
+    
+    <div class="header-right">
+      <span class="map-data-badge" id="header-role-badge">PANEL ADMIN</span>
+      <div class="admin-profile" id="admin-profile">
+        <button type="button" class="admin-profile-trigger" id="admin-profile-toggle"
+                aria-expanded="false" aria-controls="admin-profile-menu" aria-haspopup="true">
+          <span class="admin-profile-avatar" id="admin-profile-avatar">A</span>
+          <span class="admin-profile-label">
+            <strong id="admin-profile-username">Admin</strong>
+            <small id="admin-profile-role">Administrator</small>
+          </span>
+          <span class="admin-profile-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="admin-profile-menu" id="admin-profile-menu" hidden>
+          <div class="admin-profile-menu-heading">
+            <span class="admin-profile-avatar" id="admin-menu-avatar">A</span>
+            <span>
+              <strong id="admin-menu-username">Admin</strong>
+              <small id="admin-menu-role">Administrator · Sesi aktif</small>
+            </span>
+          </div>
+          <div class="admin-profile-menu-divider"></div>
+          <button type="button" id="admin-logout" class="admin-profile-logout">
+            <span aria-hidden="true">↪</span> Keluar dari akun
+          </button>
+        </div>
+      </div>
+    </div>
+
+    </header>
+
+    <main class="workspace-main" id="admin-main" hidden>
+
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow small">PENGELOLAAN DATA SURVEI</span>
+          <h1>Dashboard <span id="admin-heading-role">Admin.</span></h1>
+          <p>
+            Pantau data jaringan drainase, titik genangan,
+            dan area survei dari satu halaman.
+          </p>
+        </div>
+      </div>
+
+      <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+          <div class="admin-sidebar-title">
+            <img src="/assets/mark.svg" alt="">
+            <div>
+              <strong id="admin-sidebar-heading">DrainScope Admin</strong>
+              <small id="admin-sidebar-subtitle">Panel pengelolaan data</small>
+            </div>
+          </div>
+
+          <p class="admin-menu-label">MENU UTAMA</p>
+
+          <button class="admin-menu active" type="button">
+            ◫ <span>Dashboard</span>
+          </button>
+
+          <p class="admin-menu-label">DATA SURVEI</p>
+
+          <button class="admin-menu" type="button" data-jenis="drainase">
+            ≋ <span>Jaringan Drainase</span>
+          </button>
+
+          <button class="admin-menu" type="button" data-jenis="genangan">
+            ⌖ <span>Titik Genangan</span>
+          </button>
+
+          <button class="admin-menu" type="button" data-jenis="wilayah">
+            ▱ <span>Area Survei</span>
+          </button>
+
+          <div class="admin-sidebar-bottom">
+            <span id="admin-sidebar-role-title">Pengelolaan data</span>
+            <small id="admin-sidebar-role-detail">Point: CRUD · Line dan Area: Edit</small>
+          </div>
+        </aside>
+
+        <div class="admin-content">
+
+          <div class="admin-content-head">
+            <div>
+              <h2>Ringkasan Data</h2>
+              <p>Informasi terbaru dari backend DrainScope.</p>
+            </div>
+
+            <span id="api-status" class="admin-status">
+              Menghubungkan...
+            </span>
+          </div>
+
+          <div class="admin-stats">
+            <div class="admin-stat-card">
+              <span class="admin-stat-icon mint">≋</span>
+              <small>Jaringan Drainase</small>
+              <strong id="admin-drainase">—</strong>
+              <span>Saluran terdata</span>
+            </div>
+
+            <div class="admin-stat-card">
+              <span class="admin-stat-icon sky">⌖</span>
+              <small>Titik Genangan</small>
+              <strong id="admin-genangan">—</strong>
+              <span>Lokasi pengamatan</span>
+            </div>
+
+            <div class="admin-stat-card">
+              <span class="admin-stat-icon lavender">▱</span>
+              <small>Area Survei</small>
+              <strong id="admin-wilayah">—</strong>
+              <span>Polygon terdata</span>
+            </div>
+          </div>
+
+          <section class="admin-table-card">
+
+            <div class="admin-table-head">
+              <div>
+                <h2 id="admin-table-title">Data Jaringan Drainase</h2>
+                <p id="admin-table-desc">
+                  Daftar objek survei yang tersedia.
+                </p>
+              </div>
+
+
+            <button
+            id="add-point-button"
+            type="button"
+            class="btn btn-primary small-btn"
+            hidden
+            >
+            + Tambah Data
+            </button>
+
+
+              <input
+                type="search"
+                id="admin-search"
+                class="input-select"
+                placeholder="Cari data survei..."
+                aria-label="Cari data survei"
+              >
+            </div>
+
+            <div class="admin-table-wrapper">
+              <table class="admin-table">
+                <thead id="admin-table-header"></thead>
+                <tbody id="admin-table-body">
+                  <tr>
+                    <td>Memuat data...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="admin-table-footer">
+            <span id="admin-table-count">0 data</span>
+
+            <div class="admin-pagination" id="admin-pagination" hidden>
+                <button type="button" id="page-prev" aria-label="Halaman sebelumnya">
+                ‹
+                </button>
+
+                <span id="page-indicator">1 / 1</span>
+
+                <button type="button" id="page-next" aria-label="Halaman berikutnya">
+                ›
+                </button>
+            </div>
+
+            <span>Data dari API DrainScope</span>
+            </div>
+
+          </section>
+
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="footer">
+      <span>© <span id="year">2026</span> DrainScope • Project SIG</span>
+      <span>Politeknik Caltex Riau | Kelompok 4</span>
+    </footer>
+
+  </div>
+
+<dialog id="layer-edit-dialog" class="admin-dialog">
+  <form id="layer-edit-form" class="admin-form">
+    <h2 id="layer-edit-title">Edit Data</h2>
+
+    <div class="admin-field">
+      <label for="layer-edit-code">Kode Data</label>
+      <input
+        type="text"
+        id="layer-edit-code"
+        readonly
+      >
+    </div>
+
+    <div class="admin-field">
+      <label for="layer-edit-name">Nama</label>
+      <input
+        type="text"
+        id="layer-edit-name"
+        maxlength="200"
+        required
+      >
+    </div>
+
+    <div class="admin-field">
+      <label for="layer-edit-date">Tanggal Survei</label>
+      <input
+        type="date"
+        id="layer-edit-date"
+      >
+      <p class="hint" id="layer-edit-date-hint" hidden>
+        Tanggal survei belum tersedia. Boleh dibiarkan kosong.
+      </p>
+    </div>
+
+    <div class="admin-field">
+      <label for="layer-edit-photo">Foto Survei (JPG)</label>
+      <input
+        type="file"
+        id="layer-edit-photo"
+        accept=".jpg,.jpeg,image/jpeg"
+      >
+      <p class="hint">
+        Opsional, maksimal 5 MB.
+        Foto baru akan menggantikan foto sebelumnya.
+      </p>
+    </div>
+
+    <p id="layer-edit-message" role="alert"></p>
+
+    <div class="admin-form-actions">
+      <button
+        type="button"
+        id="cancel-layer-edit"
+        class="btn btn-outline"
+      >
+        Batal
+      </button>
+
+      <button
+        type="submit"
+        id="save-layer-edit"
+        class="btn btn-primary"
+      >
+        Simpan Perubahan
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="genangan-dialog" class="admin-dialog">
+  <form id="genangan-form" class="admin-form">
+    <div class="admin-dialog-head">
+      <div>
+        <h2 id="point-dialog-title">Tambah Titik Genangan</h2>
+        <p>Masukkan informasi lokasi survei baru.</p>
+      </div>
+      <button type="button" id="close-point-form" class="admin-dialog-close">
+        ×
+      </button>
+    </div>
+
+    <div class="admin-field">
+      <label for="point-location">Lokasi survei</label>
+      <input
+        id="point-location"
+        type="text"
+        placeholder="Contoh: Jl. Riau no. 10"
+        maxlength="200"
+        required
+      >
+    </div>
+
+    <div class="admin-field">
+      <label for="point-category">Kategori genangan</label>
+      <select id="point-category" required>
+        <option value="Rendah">Rendah</option>
+        <option value="Sedang">Sedang</option>
+        <option value="Tinggi">Tinggi</option>
+      </select>
+    </div>
+
+    <div class="admin-field">
+      <label for="point-height">Tinggi genangan (cm)</label>
+      <input
+        id="point-height"
+        type="number"
+        min="0"
+        step="0.1"
+        placeholder="Contoh: 20"
+        required
+      >
+    </div>
+
+    <div class="admin-form-grid">
+      <div class="admin-field">
+        <label for="point-longitude">Longitude</label>
+        <input
+          id="point-longitude"
+          type="number"
+          min="-180"
+          max="180"
+          step="any"
+          placeholder="101.437691"
+          required
+        >
+      </div>
+
+      <div class="admin-field">
+        <label for="point-latitude">Latitude</label>
+        <input
+          id="point-latitude"
+          type="number"
+          min="-90"
+          max="90"
+          step="any"
+          placeholder="0.514673"
+          required
+        >
+      </div>
+    </div>
+
+    <p class="hint">
+      Gunakan koordinat lokasi survei yang sebenarnya.
+      Kode titik akan dibuat otomatis.
+    </p>
+
+    <div class="admin-field">
+    <label for="point-photo">Foto survei (JPG)</label>
+
+    <input
+        type="file"
+        id="point-photo"
+        accept=".jpg,.jpeg,image/jpeg"
+    >
+
+    <p class="hint">
+        Opsional, maksimal 5 MB.
+        Nama foto akan dibuat otomatis sesuai kode titik.
+        Saat edit, foto baru akan menggantikan foto lama.
+    </p>
+    </div>
+
+    <div class="admin-field" id="point-date-row" hidden>
+    <label for="point-survey-date">Tanggal Survei</label>
+
+    <input
+        type="date"
+        id="point-survey-date"
+        disabled
+    >
+    </div>
+
+    <p id="point-form-message" class="admin-form-message" role="alert"></p>
+
+    <div class="admin-form-actions">
+      <button type="button" class="btn btn-outline" id="cancel-point-form">
+        Batal
+      </button>
+      <button type="submit" class="btn btn-primary" id="save-point-button">
+        Simpan Data
+      </button>
+    </div>
+  </form>
+</dialog>
+
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>

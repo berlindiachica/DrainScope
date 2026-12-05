@@ -1,1 +1,226 @@
-{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"LineString","coordinates":[[101.42301326100005,0.53513518200003318,0],[101.42764364200008,0.53514995500006535,0],[101.42764412000008,0.53514947700006132,0]]},"properties":{"OID":1,"Name":"L01","FolderPath":"Document/Line","SymbolID":0,"AltMode":-1,"Base":0,"Clamped":0,"Extruded":0,"TimeSpan":0,"TimeStamp":-1,"BeginTime":"2026-10-07 03:06:01.0","EndTime":null,"Snippet":"","PopupInfo":"","Shape_Length":0.004631080560315832,"Kondisi":"Buruk","Masalah":"Tersumbat","Lebar_m":1,"Lokasi":"Jl. Riau","Kedalaman":1}},{"type":"Feature","id":2,"geometry":{"type":"LineString","coordinates":[[101.43766067000007,0.51478413700004921,0],[101.43771720900008,0.51653928900003621,0]]},"properties":{"OID":2,"Name":"L02","FolderPath":"Document/Line","SymbolID":0,"AltMode":-1,"Base":0,"Clamped":0,"Extruded":0,"TimeSpan":0,"TimeStamp":-1,"BeginTime":"2026-10-07 03:36:46.0","EndTime":null,"Snippet":"","PopupInfo":"","Shape_Length":0.0017560624139195192,"Kondisi":"Buruk","Masalah":"Tersumbat","Lebar_m":1,"Lokasi":"Jl. KH. Ahmad Dahlan ","Kedalaman":1}},{"type":"Feature","id":3,"geometry":{"type":"LineString","coordinates":[[101.43937894500004,0.52848360100006175,0],[101.44055554600004,0.52846023300003253,0]]},"properties":{"OID":3,"Name":"L03","FolderPath":"Document/Line","SymbolID":0,"AltMode":-1,"Base":0,"Clamped":0,"Extruded":0,"TimeSpan":0,"TimeStamp":-1,"BeginTime":"2026-10-07 03:46:36.0","EndTime":null,"Snippet":"","PopupInfo":"","Shape_Length":0.0011768330283520362,"Kondisi":"Buruk","Masalah":"Tersumbat","Lebar_m":1,"Lokasi":"Jl. Cempaka","Kedalaman":1}},{"type":"Feature","id":4,"geometry":{"type":"LineString","coordinates":[[101.44424606700005,0.50875547000003962,0],[101.44635775800003,0.50949397700003374,0]]},"properties":{"OID":4,"Name":"L04","FolderPath":"Document/Line","SymbolID":0,"AltMode":-1,"Base":0,"Clamped":0,"Extruded":0,"TimeSpan":0,"TimeStamp":-1,"BeginTime":"2026-10-07 03:28:11.0","EndTime":null,"Snippet":"","PopupInfo":"","Shape_Length":0.002237103365614731,"Kondisi":"Buruk","Masalah":"Tersumbat","Lebar_m":1,"Lokasi":"Jl. Nangka","Kedalaman":1}},{"type":"Feature","id":5,"geometry":{"type":"LineString","coordinates":[[101.41952488300007,0.51127522100006217,0],[101.41959351500009,0.5132841290000556,0]]},"properties":{"OID":5,"Name":"L05","FolderPath":"Document/Line","SymbolID":0,"AltMode":-1,"Base":0,"Clamped":0,"Extruded":0,"TimeSpan":0,"TimeStamp":-1,"BeginTime":"2026-10-07 03:52:44.0","EndTime":null,"Snippet":"","PopupInfo":"","Shape_Length":0.0020100800242439862,"Kondisi":"Buruk","Masalah":"Tersumbat","Lebar_m":1,"Lokasi":"Jl. Soekarno Hatta","Kedalaman":1}}]}
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": 1,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            101.42301326100005,
+            0.5351351820000332,
+            0
+          ],
+          [
+            101.42764364200008,
+            0.5351499550000653,
+            0
+          ],
+          [
+            101.42764412000008,
+            0.5351494770000613,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "OID": 1,
+        "Name": "L01",
+        "FolderPath": "Document/Line",
+        "SymbolID": 0,
+        "AltMode": -1,
+        "Base": 0,
+        "Clamped": 0,
+        "Extruded": 0,
+        "TimeSpan": 0,
+        "TimeStamp": -1,
+        "BeginTime": "2026-10-07 03:06:01.0",
+        "EndTime": null,
+        "Snippet": "",
+        "PopupInfo": "",
+        "Shape_Length": 0.004631080560315832,
+        "Kondisi": "Buruk",
+        "Masalah": "Tersumbat",
+        "Lebar_m": 1,
+        "Lokasi": "Jl. Riau",
+        "Kedalaman": 1,
+        "Foto": "/foto/L01.jpg",
+        "FotoDummy": false,
+        "FotoVersi": 1796469502908
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 2,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            101.43766067000007,
+            0.5147841370000492,
+            0
+          ],
+          [
+            101.43771720900008,
+            0.5165392890000362,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "OID": 2,
+        "Name": "L02",
+        "FolderPath": "Document/Line",
+        "SymbolID": 0,
+        "AltMode": -1,
+        "Base": 0,
+        "Clamped": 0,
+        "Extruded": 0,
+        "TimeSpan": 0,
+        "TimeStamp": -1,
+        "BeginTime": "2026-10-07 03:36:46.0",
+        "EndTime": null,
+        "Snippet": "",
+        "PopupInfo": "",
+        "Shape_Length": 0.0017560624139195192,
+        "Kondisi": "Buruk",
+        "Masalah": "Tersumbat",
+        "Lebar_m": 1,
+        "Lokasi": "Jl. KH. Ahmad Dahlan ",
+        "Kedalaman": 1,
+        "Foto": "/foto/L02.jpg",
+        "FotoDummy": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 3,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            101.43937894500004,
+            0.5284836010000618,
+            0
+          ],
+          [
+            101.44055554600004,
+            0.5284602330000325,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "OID": 3,
+        "Name": "L03",
+        "FolderPath": "Document/Line",
+        "SymbolID": 0,
+        "AltMode": -1,
+        "Base": 0,
+        "Clamped": 0,
+        "Extruded": 0,
+        "TimeSpan": 0,
+        "TimeStamp": -1,
+        "BeginTime": "2026-10-07 03:46:36.0",
+        "EndTime": null,
+        "Snippet": "",
+        "PopupInfo": "",
+        "Shape_Length": 0.0011768330283520362,
+        "Kondisi": "Buruk",
+        "Masalah": "Tersumbat",
+        "Lebar_m": 1,
+        "Lokasi": "Jl. Cempaka",
+        "Kedalaman": 1,
+        "Foto": "/foto/L03.jpg",
+        "FotoDummy": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 4,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            101.44424606700005,
+            0.5087554700000396,
+            0
+          ],
+          [
+            101.44635775800003,
+            0.5094939770000337,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "OID": 4,
+        "Name": "L04",
+        "FolderPath": "Document/Line",
+        "SymbolID": 0,
+        "AltMode": -1,
+        "Base": 0,
+        "Clamped": 0,
+        "Extruded": 0,
+        "TimeSpan": 0,
+        "TimeStamp": -1,
+        "BeginTime": "2026-10-07 03:28:11.0",
+        "EndTime": null,
+        "Snippet": "",
+        "PopupInfo": "",
+        "Shape_Length": 0.002237103365614731,
+        "Kondisi": "Buruk",
+        "Masalah": "Tersumbat",
+        "Lebar_m": 1,
+        "Lokasi": "Jl. Nangka",
+        "Kedalaman": 1,
+        "Foto": "/foto/L04.jpg",
+        "FotoDummy": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 5,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            101.41952488300007,
+            0.5112752210000622,
+            0
+          ],
+          [
+            101.41959351500009,
+            0.5132841290000556,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "OID": 5,
+        "Name": "L05",
+        "FolderPath": "Document/Line",
+        "SymbolID": 0,
+        "AltMode": -1,
+        "Base": 0,
+        "Clamped": 0,
+        "Extruded": 0,
+        "TimeSpan": 0,
+        "TimeStamp": -1,
+        "BeginTime": "2026-10-07 03:52:44.0",
+        "EndTime": null,
+        "Snippet": "",
+        "PopupInfo": "",
+        "Shape_Length": 0.002010080024243986,
+        "Kondisi": "Buruk",
+        "Masalah": "Tersumbat",
+        "Lebar_m": 1,
+        "Lokasi": "Jl. Soekarno Hatta",
+        "Kedalaman": 1,
+        "Foto": "/foto/L05.jpg",
+        "FotoDummy": true
+      }
+    }
+  ]
+}

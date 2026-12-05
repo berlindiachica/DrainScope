@@ -4,6 +4,7 @@ import Map from 'ol/Map.js';
 import View from 'ol/View.js';
 import TileLayer from 'ol/layer/Tile.js';
 import VectorLayer from 'ol/layer/Vector.js';
+import { booleanIntersects } from '@turf/boolean-intersects';
 import OSM from 'ol/source/OSM.js';
 import VectorSource from 'ol/source/Vector.js';
 import GeoJSON from 'ol/format/GeoJSON.js';
@@ -31,6 +32,8 @@ const lineToggle = document.querySelector('#toggle-line');
 const pointToggle = document.querySelector('#toggle-point');
 const polygonToggle = document.querySelector('#toggle-polygon');
 const pointFilter = document.querySelector('#point-filter');
+const districtFilter = document.querySelector('#district-filter');
+const villageFilter = document.querySelector('#village-filter');
 
 const visibleLines = document.querySelector('#visible-lines');
 const visiblePoints = document.querySelector('#visible-points');
@@ -87,6 +90,86 @@ async function createMap() {
   try {
     const data = await loadData();
 
+    const regionFormat = new GeoJSON();
+
+    function normalize(value) {
+      return String(value ?? '').trim().toLowerCase();
+    }
+
+    function selectedAreas() {
+      return data.wilayah.features.filter((area) => {
+        const props = area.properties ?? {};
+
+        const districtMatch =
+          districtFilter.value === 'Semua' ||
+          normalize(props.Kecamatan) === normalize(districtFilter.value);
+
+        const villageMatch =
+          villageFilter.value === 'Semua' ||
+          normalize(props.Kelurahan) === normalize(villageFilter.value);
+
+        return districtMatch && villageMatch;
+      });
+    }
+
+    function matchRegion(feature) {
+      if (
+        districtFilter.value === 'Semua' &&
+        villageFilter.value === 'Semua'
+      ) {
+        return true;
+      }
+
+      const object = regionFormat.writeFeatureObject(feature, {
+        dataProjection: 'EPSG:4326',
+        featureProjection: 'EPSG:3857'
+      });
+
+      return selectedAreas().some((area) =>
+        booleanIntersects(object, area)
+      );
+    }
+
+    const districts = [...new Set(
+      data.wilayah.features
+        .map(area => area.properties?.Kecamatan)
+        .filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b, 'id'));
+
+    districts.forEach((name) => {
+      districtFilter.add(new Option(name, name));
+    });
+
+    function updateVillages() {
+      const previous = villageFilter.value;
+
+      const villages = [...new Set(
+        data.wilayah.features
+          .filter((area) =>
+            districtFilter.value === 'Semua' ||
+            normalize(area.properties?.Kecamatan) ===
+            normalize(districtFilter.value)
+          )
+          .map(area => area.properties?.Kelurahan)
+          .filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b, 'id'));
+
+      villageFilter.replaceChildren(
+        new Option('Semua kelurahan', 'Semua')
+      );
+
+      villages.forEach((name) => {
+        villageFilter.add(new Option(name, name));
+      });
+
+      villageFilter.value = villages.includes(previous)
+        ? previous
+        : 'Semua';
+    }
+
+    updateVillages();
+
+
     const polygonSource = new VectorSource({
       features: toFeatures(data.wilayah)
     });
@@ -100,23 +183,28 @@ async function createMap() {
     });
 
     // Area survei
-    const polygonLayer = new VectorLayer({
-      source: polygonSource,
-      style: new Style({
-        fill: new Fill({
-          color: 'rgba(0, 150, 180, 0.40)'
-        }),
-        stroke: new Stroke({
-          color: '#007C91',
-          width: 3
-        })
+    const polygonStyle = new Style({
+      fill: new Fill({
+        color: 'rgba(0, 150, 180, 0.40)'
+      }),
+      stroke: new Stroke({
+        color: '#007C91',
+        width: 3
       })
     });
+
+    const polygonLayer = new VectorLayer({
+      source: polygonSource,
+      style: (feature) =>
+        matchRegion(feature) ? polygonStyle : null
+    });
+
 
     // Jaringan drainase
     const lineLayer = new VectorLayer({
       source: lineSource,
       style: (feature) => {
+        if (!matchRegion(feature)) return null;
         const kondisi = String(
           feature.get('Kondisi') ??
           feature.get('kondisi') ??
@@ -147,8 +235,9 @@ async function createMap() {
     const pointLayer = new VectorLayer({
       source: pointSource,
       style: (feature) => {
-        if (!matchPoint(feature)) return null;
-
+      if (!matchRegion(feature) || !matchPoint(feature)) {
+        return null;
+      }
         const kategori = String(
           feature.get('Kategori') ??
           feature.get('kategori') ??
@@ -334,31 +423,79 @@ async function createMap() {
         popupDetail.appendChild(row);
       });
 
+      const foto = attrs.Foto;
+
+      if (typeof foto === 'string' && foto.startsWith('/foto/')) {
+        const img = document.createElement('img');
+
+
+        img.src = attrs.FotoVersi
+          ? `${foto}?v=${encodeURIComponent(attrs.FotoVersi)}`
+          : foto;
+        img.alt = `Foto survei ${attrs.Name ?? ''}`;
+        img.className = 'popup-photo';
+        img.loading = 'lazy';
+        img.onload = () => {
+          popup.panIntoView({
+            margin: 20,
+            animation: {
+              duration: 250
+            }
+          });
+        };
+        img.onerror = () => img.remove();
+
+        popupDetail.appendChild(img);
+      }
+
       popupElement.hidden = false;
+
+      const mapHeight = map.getSize()[1];
+      const spaceAbove = event.pixel[1];
+      const spaceBelow = mapHeight - event.pixel[1];
+
+      const showBelow = spaceBelow > spaceAbove;
+
+      popup.setPositioning(
+        showBelow ? 'top-center' : 'bottom-center'
+      );
+
+      popup.setOffset(
+        showBelow ? [0, 12] : [0, -12]
+      );
+
       popup.setPosition(event.coordinate);
+
+      popup.panIntoView({
+        margin: 20,
+        animation: {
+          duration: 300
+        }
+      });
+
     });
 
     // Menghitung objek yang ditampilkan
     function updateCount() {
-      const totalLines = lineSource.getFeatures().length;
+      const totalLines = lineSource.getFeatures()
+        .filter(matchRegion).length;
 
-      const totalPoints = pointSource.getFeatures().filter(
-        (feature) => matchPoint(feature)
-      ).length;
+      const totalPoints = pointSource.getFeatures()
+        .filter(feature =>
+          matchRegion(feature) && matchPoint(feature)
+        ).length;
 
-      const totalAreas = polygonSource.getFeatures().length;
+      const totalAreas = polygonSource.getFeatures()
+        .filter(matchRegion).length;
 
       visibleLines.textContent = lineToggle.checked
-        ? totalLines
-        : 0;
+        ? totalLines : 0;
 
       visiblePoints.textContent = pointToggle.checked
-        ? totalPoints
-        : 0;
+        ? totalPoints : 0;
 
       visibleAreas.textContent = polygonToggle.checked
-        ? totalAreas
-        : 0;
+        ? totalAreas : 0;
     }
 
     // Filter kategori titik genangan
@@ -367,6 +504,57 @@ async function createMap() {
       updateCount();
       hidePopup();
     });
+
+    function refreshRegion() {
+      lineLayer.changed();
+      pointLayer.changed();
+      polygonLayer.changed();
+
+      updateCount();
+      hidePopup();
+
+      if (
+        districtFilter.value === 'Semua' &&
+        villageFilter.value === 'Semua'
+      ) {
+        fitMap(400);
+        return;
+      }
+
+      const areaCodes = new Set(
+        selectedAreas().map(area => area.properties?.Name)
+      );
+
+      const selectedFeatures = polygonSource.getFeatures()
+        .filter(feature =>
+          areaCodes.has(feature.get('Name'))
+        );
+
+      if (selectedFeatures.length === 0) return;
+
+      const regionExtent = createEmpty();
+
+      selectedFeatures.forEach(feature => {
+        extend(
+          regionExtent,
+          feature.getGeometry().getExtent()
+        );
+      });
+
+      map.getView().fit(regionExtent, {
+        padding: [75, 75, 75, 75],
+        maxZoom: 15,
+        duration: 500
+      });
+    }
+
+    districtFilter.addEventListener('change', () => {
+      updateVillages();
+      refreshRegion();
+    });
+
+    villageFilter.addEventListener('change', refreshRegion);
+
 
     // Checkbox layer
     lineToggle.addEventListener('change', () => {
@@ -391,6 +579,9 @@ async function createMap() {
     document.querySelector('#reset-map')
       .addEventListener('click', () => {
         pointFilter.value = 'Semua';
+        districtFilter.value = 'Semua';
+        updateVillages();
+        villageFilter.value = 'Semua';
 
         lineToggle.checked = true;
         pointToggle.checked = true;
@@ -401,6 +592,8 @@ async function createMap() {
         polygonLayer.setVisible(true);
 
         pointLayer.changed();
+        lineLayer.changed();
+        polygonLayer.changed();
 
         updateCount();
         hidePopup();

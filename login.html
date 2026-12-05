@@ -1,0 +1,121 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>DrainScope — Login Admin</title>
+
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="site-shell">
+
+    <header class="site-header">
+      <a class="brand" href="/index.html">
+        <img src="/assets/mark.svg" alt="Logo DrainScope">
+        <span>
+          <strong>DrainScope<span class="brand-dot">.</span></strong>
+          <small>Smart drainage. Safer spaces.</small>
+        </span>
+      </a>
+
+      <div class="header-right">
+        <div class="academic-info">
+          <strong>Politeknik Caltex Riau</strong>
+          <small>Kelompok 4 | 3 TI B</small>
+        </div>
+      </div>
+    </header>
+
+    <main class="login-page">
+      <div class="login-card">
+
+        <div class="login-icon">
+          <img src="/assets/mark.svg" alt="">
+        </div>
+
+        <span class="login-eyebrow">DRAINSCOPE MANAGEMENT</span>
+
+        <h1>Selamat datang <span>kembali.</span></h1>
+
+        <p class="login-description">
+          Masuk untuk mengakses panel pengelolaan
+          data survei DrainScope.
+        </p>
+
+        <form id="login-form" class="login-form">
+
+          <div class="login-field">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Masukkan username"
+              autocomplete="username"
+              required
+            >
+          </div>
+
+          <div class="login-field">
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+                required
+              >
+
+              <button
+                id="toggle-password"
+                type="button"
+                aria-label="Tampilkan password"
+                aria-pressed="false"
+              >
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <p id="login-message" class="login-message" role="alert" aria-live="polite"></p>
+
+          <button
+            id="login-button"
+            class="btn btn-primary login-submit"
+            type="submit"
+          >
+            Masuk ke Dashboard
+            <span>→</span>
+          </button>
+
+        </form>
+
+        <div class="login-bottom">
+          <a href="/index.html">← Kembali ke Beranda</a>
+        </div>
+
+      </div>
+
+      <div class="login-footer">
+        © <span id="year">2026</span> DrainScope
+        · Project Sistem Informasi Geografis
+      </div>
+    </main>
+
+  </div>
+
+  <script type="module" src="/src/login.js"></script>
+</body>
+</html>

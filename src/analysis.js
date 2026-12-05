@@ -62,6 +62,8 @@ async function initAnalysis() {
     });
 
     const bufferSource = new VectorSource();
+    const selectedBufferSource = new VectorSource();
+
     let affectedIds = new Set();
 
     // Layer area survei
@@ -93,6 +95,21 @@ async function initAnalysis() {
         })
       })
     });
+
+
+    const selectedBufferLayer = new VectorLayer({
+      source: selectedBufferSource,
+      style: new Style({
+        fill: new Fill({
+          color: 'rgba(0, 153, 168, 0.28)'
+        }),
+        stroke: new Stroke({
+          color: '#0099A8',
+          width: 3
+        })
+      })
+    });
+
 
     // Layer drainase buruk
     const badLineLayer = new VectorLayer({
@@ -163,6 +180,7 @@ async function initAnalysis() {
         }),
         areaLayer,
         bufferLayer,
+        selectedBufferLayer,
         badLineLayer,
         pointLayer
       ],
@@ -222,7 +240,7 @@ async function initAnalysis() {
       };
 
       bufferSource.clear();
-
+      selectedBufferSource.clear();
       bufferSource.addFeatures(
         featuresFromGeoJSON(bufferCollection)
       );
@@ -351,8 +369,42 @@ async function initAnalysis() {
         small.textContent = ' titik';
         count.appendChild(small);
 
-        row.append(number, content, count);
-        rankingList.appendChild(row);
+
+      row.append(number, content, count);
+
+
+      const selected = bufferedLines.find(
+        ({ line }) => line.properties?.Name === result.code
+      );
+
+      if (selected) {
+        row.style.cursor = 'pointer';
+        row.title = `Lihat area ${result.name}`;
+
+        row.addEventListener('click', () => {
+          selectedBufferSource.clear();
+
+          selectedBufferSource.addFeatures(
+            featuresFromGeoJSON(selected.zone)
+          );
+
+          map.getView().fit(selectedBufferSource.getExtent(), {
+            padding: [80, 80, 80, 80],
+            maxZoom: 14,
+            duration: 600
+          });
+
+          rankingList.querySelectorAll('.ranking-item')
+            .forEach(item => {
+              item.style.background = '';
+            });
+
+          row.style.background = '#EAF8F8';
+        });
+      }
+
+      rankingList.appendChild(row);
+
       });
 
       if (results.length === 0) {
