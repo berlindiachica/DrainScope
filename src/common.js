@@ -6,9 +6,9 @@ const API_URL = import.meta.env.DEV
   : '/api';
 
 const files = {
-  drainase: `${API_URL}/data/drainase`,
-  genangan: `${API_URL}/data/genangan`,
-  wilayah: `${API_URL}/data/wilayah`
+  drainase: '/data/drainase.json',
+  genangan: '/data/titik_genangan.json',
+  wilayah: '/data/wilayah.json'
 };
 
 // Membaca 3 file GeoJSON sekaligus.
