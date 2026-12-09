@@ -5,10 +5,12 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        beranda: resolve(import.meta.dirname, 'index.html'),
-        peta: resolve(import.meta.dirname, 'peta.html'),
-        analisis: resolve(import.meta.dirname, 'analisis.html'),
-      },
-    },
-  },
+        main: resolve('index.html'),
+        peta: resolve('peta.html'),
+        analisis: resolve('analisis.html'),
+        login: resolve('login.html'),
+        admin: resolve('admin.html')
+      }
+    }
+  }
 });

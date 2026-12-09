@@ -1,11 +1,14 @@
 import './style.css';
 import './account-menu.css';
 
-// Folder public/ otomatis dapat diakses dari alamat /data/... oleh Vite.
+const API_URL = import.meta.env.DEV
+  ? `http://${window.location.hostname}:3001/api`
+  : '/api';
+
 const files = {
-  drainase: '/data/drainase.json',
-  genangan: '/data/titik_genangan.json',
-  wilayah: '/data/wilayah.json',
+  drainase: `${API_URL}/data/drainase`,
+  genangan: `${API_URL}/data/genangan`,
+  wilayah: `${API_URL}/data/wilayah`
 };
 
 // Membaca 3 file GeoJSON sekaligus.
@@ -56,8 +59,6 @@ export function showError(message) {
   document.querySelector('main')?.prepend(warning);
   console.error(message);
 }
-
-const API_URL = `http://${window.location.hostname}:3001/api`;
 
 function createElement(tag, className, text) {
   const element = document.createElement(tag);

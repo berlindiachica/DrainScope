@@ -1021,29 +1021,6 @@
         "Foto": "/foto/P30.jpg",
         "FotoDummy": true
       }
-    },
-    {
-      "type": "Feature",
-      "id": 31,
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          101.453105,
-          0.513381,
-          0
-        ]
-      },
-      "properties": {
-        "OID": 31,
-        "Name": "P31",
-        "Lokasi": "ENAKK",
-        "Kategori": "Rendah",
-        "tinggi_genangan_cm": 34,
-        "tanggal_survei": 1796274000000,
-        "Foto": "/foto/P31.jpg",
-        "FotoDummy": false,
-        "FotoVersi": 1796463711316
-      }
     }
   ]
 }

@@ -12,6 +12,7 @@ require('dotenv').config({
 });
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 3001;
 
 if (!process.env.SESSION_SECRET || !process.env.ADMIN_PASSWORD_HASH) {
@@ -20,8 +21,9 @@ if (!process.env.SESSION_SECRET || !process.env.ADMIN_PASSWORD_HASH) {
 
 const allowedOrigins = [
   'http://localhost:5173',
-  'http://127.0.0.1:5173'
-];
+  'http://127.0.0.1:5173',
+  process.env.RENDER_EXTERNAL_URL?.replace(/\/$/, '')
+].filter(Boolean);
 
 app.use(cors({
   origin: allowedOrigins,
@@ -44,7 +46,7 @@ app.use(session({
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
-    secure: false,
+    secure: process.env.NODE_ENV === 'production',
     maxAge: 7 * 24 * 60 * 60 * 1000
   }
 }));
@@ -990,6 +992,10 @@ app.post(
   }
 );
 
-app.listen(PORT, () => {
-  console.log(`DrainScope API: http://localhost:${PORT}`);
+// Sajikan file GeoJSON dan foto yang terbaru, lalu halaman hasil build Vite.
+app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use(express.static(path.join(__dirname, '..', 'dist')));
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`DrainScope API berjalan di port ${PORT}`);
 });

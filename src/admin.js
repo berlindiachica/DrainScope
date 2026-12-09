@@ -3,8 +3,10 @@ import { initLayout } from './common.js';
 
 initLayout();
 
-const API_URL = `http://${window.location.hostname}:3001/api`;
-
+const API_URL = import.meta.env.DEV
+  ? `http://${window.location.hostname}:3001/api`
+  : '/api';
+  
 const config = {
   drainase: {
     title: 'Data Jaringan Drainase',
